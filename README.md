@@ -1,0 +1,1 @@
+# Personizer\n\nDynamic Skill Acquisition AI Agent.\n\n## Core Philosophy\n\nPersonizer operates with a minimal core: web browsing and skill creation.\nEverything else is generated temporarily, used, and then deleted.\n
