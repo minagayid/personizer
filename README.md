@@ -1,46 +1,37 @@
 # Personizer
 
-Personizer is a **minimal local FastAPI service scaffold** for a dynamic skill-acquisition agent. The current implementation deliberately exposes a deterministic health endpoint only; it does not browse the web, create skills, or contact external services. Those capabilities must be added with explicit security and consent boundaries.
+A bounded local skill runtime for synthetic protocol-review workflows. FastAPI exposes a health check, a fixed skill registry, and `/workflows/protocol-review`. The runtime executes an explicit plan, records each tool decision, and stops on invalid arguments, repeated steps or permission failures.
 
-## Local quick start
+## Run
 
-Personizer requires **Python 3.10 or later**. From a fresh clone, create and activate a virtual environment, then install the project with its development dependencies.
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate             # Windows PowerShell: .venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-make install                          # equivalent: python -m pip install -e ".[dev]"
+```sh
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install -e ".[dev]"
 make run
 ```
 
-Open <http://127.0.0.1:8000/docs> for the interactive API documentation. In a separate terminal, verify the service without relying on any external dependency:
+At `http://127.0.0.1:8000/docs`, submit `{"fixture_id":"fixture-001","session_id":"demo-001"}` to the review workflow. Export the response as a JSON trace. The API fixes the analyst role; callers cannot select a privileged role or issue approvals.
 
-```bash
-curl http://127.0.0.1:8000/health
-# {"status":"ok","mode":"skill-sandbox"}
-```
+## Runtime contract
 
-## Validation
+- States: planned, running, completed, awaiting_approval, blocked, failed.
+- Two synthetic fixture protocols; no patient records or external actions.
+- Analyst and operator allowlists, a maximum step budget, and duplicate-step detection.
+- A scheduling *simulation* requires a single-use approval bound to the exact session, tool and arguments. `ApprovalStore.issue` is a trusted local human seam, not an exposed web endpoint or a production identity service.
+- Trace fields include timestamp, tool, arguments, result, status, error and latency. The runtime is deterministic; no LLM planner, dynamic skill creation or arbitrary code executor is implemented.
 
-```bash
+## Verify
+
+```sh
 make test
 make lint
 ```
 
-The test suite verifies the health endpoint using FastAPI's in-process test client. It makes no network calls.
+Tests cover permissions, privilege escalation attempts, exact approval binding and reuse, repeated steps, invalid fixtures and API trace export. The related [agent-eval-lab](https://github.com/minagayid/agent-eval-lab) provides a separate trace-scoring contract. See its integration report for the local adapter checks.
 
-## Container run
+## Next evidence gates
 
-```bash
-docker build -f docker/Dockerfile -t personizer:local .
-docker run --rm -p 8000:8000 personizer:local
-```
-
-## Scope and safety
-
-The repository is a local-first scaffold. It has no configured browser automation, credentials, background execution, or generated-skill runtime. Do not treat the health endpoint as evidence that such capabilities are implemented.
-
-## License
+Authenticated human review, durable workflow state in NovaDB, and real-model predictions require separate integration and evaluation. Do not describe the synthetic workflow as deployed clinical automation.
 
 See [LICENSE](LICENSE).
