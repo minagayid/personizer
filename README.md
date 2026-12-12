@@ -21,6 +21,8 @@ At `http://127.0.0.1:8000/docs`, submit `{"fixture_id":"fixture-001","session_id
 - A scheduling *simulation* requires a single-use approval bound to the exact session, tool and arguments. `ApprovalStore.issue` is a trusted local human seam, not an exposed web endpoint or a production identity service.
 - Trace fields include timestamp, tool, arguments, result, status, error and latency. The runtime is deterministic; no LLM planner, dynamic skill creation or arbitrary code executor is implemented.
 
+An operator who presents a token for a different session or fixture must request fresh approval. The first scheduling attempt consumes the token even when it mismatches. This guarantee applies within one shared in-memory store. Only a completed workflow returns an answer. Earlier successful steps remain visible in the trace when a later step stops the workflow.
+
 ## Verify
 
 ```sh

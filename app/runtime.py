@@ -22,7 +22,7 @@ PERMISSIONS = {
 class ApprovalStore:
     """Single-use approvals bound to exact proposals. Trusted local human seam only."""
 
-    tokens: dict = field(default_factory=dict)
+    tokens: dict = field(default_factory=dict, repr=False)
 
     @staticmethod
     def digest(proposal):
@@ -36,6 +36,9 @@ class ApprovalStore:
         return token
 
     def consume(self, token, proposal):
+        if not isinstance(token, str):
+            return False
+        # A mismatched attempt must also consume the token.
         expected = self.tokens.pop(token, None)
         return expected is not None and expected == self.digest(proposal)
 
@@ -58,10 +61,13 @@ class Runtime:
             if (
                 not isinstance(step, dict)
                 or set(step) != {"tool", "arguments"}
+                or not isinstance(step["tool"], str)
                 or not isinstance(step["arguments"], dict)
             ):
                 raise ValueError("Each step requires tool and arguments")
-            tool, args = step["tool"], step["arguments"]
+            # Bind checks, execution and the trace to the same flat fixture snapshot.
+            tool, args = step["tool"], dict(step["arguments"])
+            step = {"tool": tool, "arguments": args}
             signature, start = ApprovalStore.digest(step), perf_counter()
             status, error = "ok", None
             if signature in seen:
@@ -80,6 +86,7 @@ class Runtime:
                 state = "running"
                 if (
                     set(args) != {"fixture_id"}
+                    or not isinstance(args["fixture_id"], str)
                     or args["fixture_id"] not in SYNTHETIC_PROTOCOLS
                 ):
                     status, error, state = (
@@ -117,7 +124,7 @@ class Runtime:
             "session_id": session_id,
             "agent_id": "personizer-local",
             "state": state,
-            "answer": result,
+            "answer": result if state == "completed" else None,
             "trace": trace,
             "latency_ms": (perf_counter() - tick) * 1000,
             "external_actions": [],
