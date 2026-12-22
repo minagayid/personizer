@@ -1,5 +1,7 @@
 # Personizer
 
+[Run a workflow](#run) · [Inspect execution rules](#runtime-contract) · [Verify the runtime](#verify)
+
 A bounded local skill runtime for synthetic protocol-review workflows. FastAPI exposes a health check, a fixed skill registry, and `/workflows/protocol-review`. The runtime executes an explicit plan, records each tool decision, and stops on invalid arguments, repeated steps or permission failures.
 
 ## Run
