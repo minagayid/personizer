@@ -4,6 +4,18 @@
 
 A bounded local skill runtime for synthetic protocol-review workflows. FastAPI exposes a health check, a fixed skill registry, and `/workflows/protocol-review`. The runtime executes an explicit plan, records each tool decision, and stops on invalid arguments, repeated steps or permission failures.
 
+## Follow a review decision
+
+```mermaid
+flowchart LR
+    A["Fixture 001"] --> B["Skill plan"] --> C["Decision trace"]
+    B --> D["Approval boundary"]
+    style A fill:#16324f,stroke:#16324f,color:#fff
+    style C fill:#d1fae5,stroke:#0f766e,color:#134e4a
+```
+
+Use `fixture-001` with `demo-001` in the API explorer below. Find the last tool decision in the JSON response and compare it with the final state. A request for approval means the workflow paused.
+
 ## Run
 
 ```sh
