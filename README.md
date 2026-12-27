@@ -4,6 +4,10 @@
 
 A bounded local skill runtime for synthetic protocol-review workflows. FastAPI exposes a health check, a fixed skill registry, and `/workflows/protocol-review`. The runtime executes an explicit plan, records each tool decision, and stops on invalid arguments, repeated steps or permission failures.
 
+![Personizer quick reference showing how to trace a review decision](docs/previews/quick-reference.jpg)
+
+*Quick reference · Save [the interactive guide](docs/previews/guide.html) and open it locally to copy the example. Follow the setup steps below first.*
+
 ## Follow a review decision
 
 ```mermaid
